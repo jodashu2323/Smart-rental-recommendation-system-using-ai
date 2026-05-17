@@ -5,6 +5,7 @@
     <h3>Edit Your Hostel</h3>
 
     <form action="/listings/<%= listing._id %>?_method=PUT" method="POST" novalidate class="needs-validation" enctype="multipart/form-data">
+      <input type="hidden" name="_method" value="PUT">
 
       <!-- Title -->
       <div class="mb-3">

@@ -1,9 +1,8 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
-// FORCE correct plugin import
-const passportLocalMongooseModule = require("passport-local-mongoose");
-const passportLocalMongoose = passportLocalMongooseModule.default || passportLocalMongooseModule;
+// ⚠️ IMPORTANT FIX
+const passportLocalMongoose = require("passport-local-mongoose");
 
 const userSchema = new Schema({
   email: {
@@ -12,16 +11,24 @@ const userSchema = new Schema({
     unique: true
   },
 
-  // ✅ optional but useful
-  createdAt: {
-    type: Date,
-    default: Date.now
+  // 🔥 OPTIONAL (AI features)
+  lastSearch: {
+    type: String,
+    default: ""
+  },
+
+  budget: {
+    type: Number,
+    default: 0
+  },
+
+  preferences: {
+    type: [String],
+    default: []
   }
 });
 
-// 🔐 plugin (adds username + password hash automatically)
-userSchema.plugin(passportLocalMongoose, {
-  usernameField: "email" // ✅ login email se hoga (important)
-});
+// ✅ YE LINE SABSE IMPORTANT HAI
+userSchema.plugin(passportLocalMongoose);
 
 module.exports = mongoose.model("User", userSchema);

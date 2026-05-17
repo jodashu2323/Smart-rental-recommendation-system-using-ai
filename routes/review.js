@@ -1,11 +1,15 @@
 const express = require("express");
 const router = express.Router({ mergeParams: true });
 
+const Listing = require("../models/listing");
+const Review = require("../models/review");
+
 const wrapAsync = require("../utils/wrapAsync.js");
-const { validateReview, isLoggedIn, isReviewAuthor } = require("../middleware.js");
+const { validateReview, isLoggedIn } = require("../middleware.js");
 
 const reviewController = require("../controllers/reviews.js");
 
+// CREATE REVIEW
 router.post(
   "/",
   isLoggedIn,
@@ -25,4 +29,5 @@ router.delete("/:reviewId", async (req, res) => {
 
   res.redirect(`/listings/${id}`);
 });
+
 module.exports = router;

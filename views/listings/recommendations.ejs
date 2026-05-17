@@ -1,0 +1,35 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="container mt-4">
+  <h2 class="mb-4">🔥 Recommended Rooms</h2>
+
+  <div class="row">
+    <% if(recommended.length === 0) { %>
+      <p>No recommendations found</p>
+    <% } %>
+
+    <% recommended.forEach(listing => { %>
+      <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+
+          <img 
+            src="<%= listing.images[0]?.url %>" 
+            class="card-img-top"
+            style="height:200px; object-fit:cover;"
+          >
+
+          <div class="card-body">
+            <h5><%= listing.title %></h5>
+            <p><%= listing.location %></p>
+            <p>₹ <%= listing.price %></p>
+
+            <a href="/listings/<%= listing._id %>" class="btn btn-primary">
+              View
+            </a>
+          </div>
+
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>

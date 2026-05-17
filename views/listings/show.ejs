@@ -39,6 +39,8 @@
       <!-- Price -->
       <p>💰 ₹<%= listing.price ? listing.price.toLocaleString("en-IN") : "N/A" %> / month</p>
 
+      
+
       <!-- Location -->
       <p>📍 <%= listing.location %></p>
 
@@ -53,6 +55,12 @@
             ? listing.amenities.join(", ")
             : "No amenities" %>
       </p>
+
+      <button 
+  class="btn btn-success w-100 mt-2"
+  onclick="startPayment(<%= listing.price %>, '<%= listing.title %>')">
+  💳 Pay Now
+</button>
 
     </div>
   </div>
@@ -120,11 +128,87 @@
     </div>
   <% } %>
 
+  
   <!-- Map -->
-  <div class="col-8 offset-2 mb-3">
-    <h3>📍 Location</h3>
-    <div id="map" style="height: 400px;"></div>
-  </div>
+<div class="col-8 offset-2 mb-3">
+  <h3>📍 Location</h3>
+
+  <div id="map" style="height: 400px; border-radius:15px;"></div>
+
+  <!-- Google Maps Button -->
+  <button id="navigateBtn" class="btn btn-primary mt-3 w-100">
+    🚗 Navigate in Google Maps
+  </button>
+</div>
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+  // 📍 Listing Coordinates
+  const coords = <%- JSON.stringify(listing.geometry?.coordinates || [77.2090, 28.6139]) %>;
+
+  let lat = coords[1];
+  let lon = coords[0];
+
+  // 🗺️ Map Init
+  const map = L.map('map').setView([lat, lon], 13);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+  // 📍 Listing Marker
+  L.marker([lat, lon])
+    .addTo(map)
+    .bindPopup("<b><%= listing.title %></b><br><%= listing.location %>")
+    .openPopup();
+
+  // 🧭 CURRENT LOCATION
+  let userLat = null;
+  let userLon = null;
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition((position) => {
+      userLat = position.coords.latitude;
+      userLon = position.coords.longitude;
+
+      // User marker
+      L.marker([userLat, userLon], {
+        icon: L.icon({
+          iconUrl: "https://cdn-icons-png.flaticon.com/512/64/64113.png",
+          iconSize: [30, 30]
+        })
+      })
+      .addTo(map)
+      .bindPopup("📍 You are here")
+      .openPopup();
+
+    });
+  }
+
+  // 🚗 GOOGLE MAPS NAVIGATION
+  document.getElementById("navigateBtn").addEventListener("click", () => {
+
+    let destination = lat + "," + lon;
+
+    if (userLat && userLon) {
+      let origin = userLat + "," + userLon;
+
+      window.open(
+        `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`,
+        "_blank"
+      );
+
+    } else {
+      // fallback (only destination)
+      window.open(
+        `https://www.google.com/maps/search/?api=1&query=${destination}`,
+        "_blank"
+      );
+    }
+
+  });
+</script>
 
 </div>
 
@@ -153,4 +237,58 @@
     .addTo(map)
     .bindPopup("<b><%= listing.title %></b><br><%= listing.location %>")
     .openPopup();
+</script>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+
+<script>
+async function startPayment(amount) {
+  try {
+    const res = await fetch("/listings/create-order", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ amount })
+    });
+
+    // 🔴 IMPORTANT
+    if (!res.ok) {
+      const text = await res.text();
+      console.log("SERVER ERROR:", text);
+      alert("❌ Server error: " + text);
+      return;
+    }
+
+    const order = await res.json(); // 👈 data → order
+
+    console.log("ORDER:", order);
+
+    const options = {
+      key: "rzp_test_SgbnQX5JcJ4IjB",
+      amount: order.amount,
+      currency: "INR",
+      order_id: order.id,
+
+      handler: function (response) {
+        alert("✅ Payment Successful");
+        window.location.href = "/listings";
+      }
+    };
+
+    const rzp = new Razorpay(options);
+
+    rzp.on("payment.failed", function (response) {
+      console.log(response);
+      alert("❌ Payment Failed");
+    });
+
+    rzp.open();
+
+  } catch (err) {
+    console.log(err);
+    alert("❌ Something broke");
+  }
+}
 </script>

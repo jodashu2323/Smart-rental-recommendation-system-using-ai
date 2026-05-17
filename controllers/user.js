@@ -1,47 +1,55 @@
 const User = require("../models/user");
 
-const renderSignupForm = (req, res) => {
+// ================= SIGNUP FORM =================
+module.exports.renderSignupForm = (req, res) => {
   res.render("users/signup.ejs");
 };
 
-const signup = async (req, res, next) => {
+// ================= SIGNUP =================
+module.exports.signup = async (req, res, next) => {
   try {
-    let { username, email, password } = req.body;
-    const newUser = new User({ username, email });
+    const { email, password } = req.body;
+
+    const newUser = new User({ email });
+
     const registeredUser = await User.register(newUser, password);
 
-    req.login(registeredUser, (err) => {
+    // 🔥 FIX: await login properly
+    await req.login(registeredUser, (err) => {
       if (err) return next(err);
-      req.flash("success", "Welcome!");
-      res.redirect("/listings");
     });
-  } catch (e) {
-    req.flash("error", e.message);
-    res.redirect("/signup");
+
+    req.flash("success", "Welcome to StayRoot 🚀");
+
+    // ✅ FINAL REDIRECT
+    return res.redirect("/listings");
+
+  } catch (err) {
+    console.log("❌ SIGNUP ERROR:", err);
+    req.flash("error", err.message);
+    return res.redirect("/signup");
   }
 };
 
-const renderLoginForm = (req, res) => {
+// ================= LOGIN FORM =================
+module.exports.renderLoginForm = (req, res) => {
   res.render("users/login.ejs");
 };
 
-const login = (req, res) => {
-  req.flash("success", "Welcome back!");
-  res.redirect("/listings");
+// ================= LOGIN =================
+module.exports.login = (req, res) => {
+  req.flash("success", "Welcome back 🔥");
+
+  // 🔥 ALWAYS redirect
+  return res.redirect("/listings");
 };
 
-const logout = (req, res, next) => {
-  req.logout((err) => {
+// ================= LOGOUT =================
+module.exports.logout = (req, res, next) => {
+  req.logout(function (err) {
     if (err) return next(err);
-    req.flash("success", "Logged out!");
-    res.redirect("/listings");
-  });
-};
 
-module.exports = {
-  renderSignupForm,
-  signup,
-  renderLoginForm,
-  login,
-  logout,
+    req.flash("success", "Logged out successfully!");
+    return res.redirect("/login");
+  });
 };

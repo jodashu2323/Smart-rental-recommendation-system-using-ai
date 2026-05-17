@@ -1,31 +1,32 @@
 const express = require("express");
 const router = express.Router();
+
 const wrapAsync = require("../utils/wrapAsync");
 const passport = require("passport");
 const { saveRedirectUrl } = require("../middleware");
-
 const userController = require("../controllers/user");
 
-//  HOME ROUTE (IMPORTANT FIX)
+// HOME
 router.get("/", (req, res) => {
-  res.redirect("/listings"); // ya res.render("home") agar home page hai
+  res.redirect("/listings");
 });
 
 // SIGNUP
-router.route("/signup")
-.get(userController.renderSignupForm)
-.post(wrapAsync(userController.signup));
+router.get("/signup", userController.renderSignupForm);
+router.post("/signup", wrapAsync(userController.signup));
 
 // LOGIN
-router.route("/login")
-.get(userController.renderLoginForm)
-.post(
+router.get("/login", userController.renderLoginForm);
+
+router.post(
+  "/login",
   saveRedirectUrl,
   passport.authenticate("local", {
+    usernameField: "email",
     failureRedirect: "/login",
-    failureFlash: true,
+    failureFlash: true
   }),
-  userController.login
+  userController.login   // ✅ redirect yaha se hoga (conflict hata diya)
 );
 
 // LOGOUT

@@ -1,22 +1,139 @@
-<% layout("layouts/boilerplate.ejs") %>
-<div class="row mt-3">
-       <h1 class="col-6 offset-3">SignUp on Wanderlust</h1>
-   <div class="col-6 offset-3">
-     <form action="/signUp" method="post" class="needs-validation" novalidate> 
-        <div class="mb-3">
-           <label for="username" class="form-lable">username </label>
-           <input name="username" id="username" type="text" class="form-control" required />
-           <div class="valid-feedback">looks good</div>
-        </div>
-        <div class="mb-3">
-           <label for="email" class="form-lable">email </label>
-           <input name="email" id="email" type="text" class="form-control" required />
-        </div>
-        <div class="mb-3">
-           <label for="password" class="form-lable">password </label>
-           <input name="password" id="password" type="password" class="form-control" required />
-        </div>
-        <button class="btn btn-dark mt-3">SignUp</button>
-     </form>
-   </div>
- </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>StayRoot Signup</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .signup-container {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(15px);
+      padding: 40px;
+      border-radius: 20px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+      transform: perspective(1000px) rotateX(5deg);
+      transition: 0.4s;
+    }
+
+    .signup-container:hover {
+      transform: perspective(1000px) rotateX(0deg) scale(1.03);
+    }
+
+    h2 {
+      color: #fff;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .input-box {
+      margin-bottom: 15px;
+    }
+
+    .input-box input {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      outline: none;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .input-box input::placeholder {
+      color: #ddd;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(45deg, #00c6ff, #0072ff);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0,114,255,0.5);
+    }
+
+    .link {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #ddd;
+    }
+
+    .link a {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    .error {
+      color: #ff6b6b;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 400px) {
+      .signup-container {
+        width: 90%;
+        padding: 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <form action="/signup" method="POST" class="signup-container">
+
+    <h2>Create StayRoot Account 🚀</h2>
+
+    <!-- 🔥 ERROR SHOW -->
+    <% if(error && error.length > 0) { %>
+      <div class="error"><%= error %></div>
+    <% } %>
+
+    <div class="input-box">
+      <input type="email" name="email" placeholder="Enter Email" required>
+    </div>
+
+    <div class="input-box">
+      <input type="password" name="password" placeholder="Create Password" required>
+    </div>
+
+    <!-- 🔥 IMPORTANT FIX -->
+    <button type="submit" class="btn">Sign Up</button>
+
+    <div class="link">
+      Already have an account? <a href="/login">Login</a>
+    </div>
+
+  </form>
+
+</body>
+</html>

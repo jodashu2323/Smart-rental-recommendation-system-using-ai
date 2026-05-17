@@ -7,7 +7,7 @@ const reviewSchema = new Schema({
     required: true
   },
 
-  rating: { 
+  rating: {
     type: Number,
     min: 1,
     max: 5,
@@ -19,7 +19,6 @@ const reviewSchema = new Schema({
     default: Date.now
   },
 
-  // kis user ne review diya
   author: {
     type: Schema.Types.ObjectId,
     ref: "User",
